@@ -4105,16 +4105,16 @@
         },
         {
             "name": "j0k3r/graby-site-config",
-            "version": "1.0.210",
+            "version": "1.0.212",
             "source": {
                 "type": "git",
                 "url": "https://github.com/j0k3r/graby-site-config.git",
-                "reference": "58738c83e2a9ba5b86cdb26fbb55c4a86a95c008"
+                "reference": "f14d675cbbddccb6ee21a920169db5cfa071c57d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/j0k3r/graby-site-config/zipball/58738c83e2a9ba5b86cdb26fbb55c4a86a95c008",
-                "reference": "58738c83e2a9ba5b86cdb26fbb55c4a86a95c008",
+                "url": "https://api.github.com/repos/j0k3r/graby-site-config/zipball/f14d675cbbddccb6ee21a920169db5cfa071c57d",
+                "reference": "f14d675cbbddccb6ee21a920169db5cfa071c57d",
                 "shasum": ""
             },
             "require": {
@@ -4143,9 +4143,9 @@
             "description": "Graby site config files",
             "support": {
                 "issues": "https://github.com/j0k3r/graby-site-config/issues",
-                "source": "https://github.com/j0k3r/graby-site-config/tree/1.0.210"
+                "source": "https://github.com/j0k3r/graby-site-config/tree/1.0.212"
             },
-            "time": "2026-04-01T02:59:23+00:00"
+            "time": "2026-06-01T03:02:20+00:00"
         },
         {
             "name": "j0k3r/httplug-ssrf-plugin",
@@ -9082,16 +9082,16 @@
         },
         {
             "name": "symfony/deprecation-contracts",
-            "version": "v3.6.0",
+            "version": "v3.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/deprecation-contracts.git",
-                "reference": "63afe740e99a13ba87ec199bb07bbdee937a5b62"
+                "reference": "50f59d1f3ca46d41ac911f97a78626b6756af35b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/deprecation-contracts/zipball/63afe740e99a13ba87ec199bb07bbdee937a5b62",
-                "reference": "63afe740e99a13ba87ec199bb07bbdee937a5b62",
+                "url": "https://api.github.com/repos/symfony/deprecation-contracts/zipball/50f59d1f3ca46d41ac911f97a78626b6756af35b",
+                "reference": "50f59d1f3ca46d41ac911f97a78626b6756af35b",
                 "shasum": ""
             },
             "require": {
@@ -9104,7 +9104,7 @@
                     "name": "symfony/contracts"
                 },
                 "branch-alias": {
-                    "dev-main": "3.6-dev"
+                    "dev-main": "3.7-dev"
                 }
             },
             "autoload": {
@@ -9129,7 +9129,7 @@
             "description": "A generic function and convention to trigger deprecation notices",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/deprecation-contracts/tree/v3.6.0"
+                "source": "https://github.com/symfony/deprecation-contracts/tree/v3.7.0"
             },
             "funding": [
                 {
@@ -9141,11 +9141,15 @@
                     "type": "github"
                 },
                 {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
                     "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-09-25T14:21:43+00:00"
+            "time": "2026-04-13T15:52:40+00:00"
         },
         {
             "name": "symfony/doctrine-bridge",

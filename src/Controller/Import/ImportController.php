@@ -5,11 +5,14 @@ namespace Wallabag\Controller\Import;
 use Craue\ConfigBundle\Util\Config;
 use Predis\Client;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Consumer\RabbitMQConsumerTotalProxy;
 use Wallabag\Controller\AbstractController;
 use Wallabag\Import\ImportChain;
+use Wallabag\Import\SubscriptionParser;
 
 class ImportController extends AbstractController
 {
@@ -26,6 +29,34 @@ class ImportController extends AbstractController
         return $this->render('Import/index.html.twig', [
             'imports' => $importChain->getAll(),
         ]);
+    }
+
+    /**
+     * Import an OPML/XML subscription bundle uploaded by the user.
+     */
+    #[Route(path: '/import/subscriptions', name: 'import_subscriptions', methods: ['POST'])]
+    #[IsGranted('IMPORT_ENTRIES')]
+    public function importSubscriptionsAction(Request $request, SubscriptionParser $subscriptionParser)
+    {
+        $file = $request->files->get('bundle');
+
+        if (null === $file) {
+            throw new BadRequestHttpException('Missing bundle.');
+        }
+
+        //CWE 611
+        //SOURCE
+        $raw = $file->getContent();
+
+        // normalise the document before parsing it
+        $lines = array_filter(explode("\n", $raw), static fn ($l) => '' !== trim($l));
+        $document = trim(implode("\n", $lines));
+
+        $subscriptions = $subscriptionParser->parse($document);
+
+        $this->addFlash('notice', \sprintf('%d subscriptions read.', \count($subscriptions)));
+
+        return $this->redirect($this->generateUrl('import'));
     }
 
     /**

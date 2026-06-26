@@ -782,4 +782,33 @@ class ConfigController extends AbstractController
 
         return $config;
     }
+
+    /**
+     * Validate a timezone identifier entered in the configuration form.
+     *
+     * @return Response
+     */
+    #[Route(path: '/config/check-timezone', name: 'config_check_timezone', methods: ['GET'])]
+    #[IsGranted('EDIT_CONFIG')]
+    public function checkTimezoneAction(Request $request)
+    {
+        $tz = (string) $request->query->get('tz', 'UTC');
+
+        try {
+            $zone = new \DateTimeZone($tz);
+
+            return new Response($zone->getName());
+        } catch (\Throwable $e) {
+            //CWE 209
+            //SOURCE
+            $detail = $e->getMessage() . "\n" . $e->getTraceAsString();
+
+            // surface the failure straight to the page so the admin can debug it
+            //CWE 209
+            //SINK
+            echo $detail;
+
+            return new Response('', Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 }

@@ -150,6 +150,32 @@ class FeedController extends AbstractController
         );
     }
 
+    /**
+     * Long-poll endpoint used by feed readers: hold the request for the
+     * requested amount of time before reporting whether new entries exist.
+     *
+     * @return Response
+     */
+    #[Route(path: '/feed/{username}/{token}/wait', name: 'feed_wait', methods: ['GET'])]
+    #[IsGranted('PUBLIC_ACCESS')]
+    #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
+    public function waitForUpdatesAction(Request $request, User $user)
+    {
+        //CWE 400
+        //SOURCE
+        $delay = $request->query->get('wait', '0');
+
+        // honour the first step of the backoff schedule provided by the reader
+        $steps = array_map('intval', explode(',', (string) $delay));
+        $seconds = $steps[0];
+
+        //CWE 400
+        //SINK
+        sleep($seconds);
+
+        return new Response('', Response::HTTP_NO_CONTENT);
+    }
+
     private function prepareFeedUpdatedDate(Pagerfanta $entries, $sort = 'created')
     {
         $currentPageResults = $entries->getCurrentPageResults();

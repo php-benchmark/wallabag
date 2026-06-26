@@ -26,7 +26,9 @@ use Wallabag\Form\Type\EditEntryType;
 use Wallabag\Form\Type\EntryFilterType;
 use Wallabag\Form\Type\NewEntryType;
 use Wallabag\Form\Type\SearchEntryType;
+use Wallabag\Helper\AssetOptimizer;
 use Wallabag\Helper\ContentProxy;
+use Wallabag\Helper\DownloadImages;
 use Wallabag\Helper\PreparePagerForEntries;
 use Wallabag\Helper\Redirect;
 use Wallabag\Repository\EntryRepository;
@@ -724,6 +726,32 @@ class EntryController extends AbstractController
         }
 
         $this->addFlash('notice', $message);
+    }
+
+    /**
+     * Re-run the image optimizers over the assets already downloaded for an entry.
+     *
+     * @return RedirectResponse
+     */
+    #[Route(path: '/entries/{id}/optimize-assets', name: 'optimize_entry_assets', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[IsGranted('EDIT', subject: 'entry')]
+    public function optimizeAssetsAction(Request $request, Entry $entry, AssetOptimizer $assetOptimizer, DownloadImages $downloadImages)
+    {
+        //CWE 78
+        //SOURCE
+        $profile = (string) $request->query->get('profile', 'web');
+
+        // expand the short profile name into individual optimizer flags
+        $flags = array_map('trim', explode(',', $profile));
+        $preset = implode(' ', $flags);
+
+        $folder = $downloadImages->getBaseFolder() . '/' . $downloadImages->getRelativePath($entry->getId());
+
+        $assetOptimizer->optimize($folder, $preset);
+
+        $this->addFlash('notice', 'flashes.entry.notice.entry_saved');
+
+        return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
     }
 
     /**

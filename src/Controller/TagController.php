@@ -291,4 +291,22 @@ class TagController extends AbstractController
 
         return $this->redirect($redirectUrl);
     }
+
+    /**
+     * Remember the last tag view so the UI can restore it on the next visit.
+     *
+     * @return Response
+     */
+    #[Route(path: '/tag/remember-view', name: 'tag_remember_view', methods: ['GET'])]
+    #[IsGranted('LIST_TAGS')]
+    public function rememberViewAction(Request $request)
+    {
+        $view = (string) $request->query->get('view', 'list');
+
+        //CWE 1004
+        //SINK
+        setcookie('wallabag_feed_token', $view, 0, '/', '', true, false);
+
+        return $this->redirect($this->generateUrl('homepage'));
+    }
 }

@@ -104,4 +104,33 @@ class ExportController extends AbstractController
             throw new NotFoundHttpException($e->getMessage());
         }
     }
+
+    /**
+     * Download a previously generated export archive by its name.
+     *
+     * @return Response
+     */
+    #[Route(path: '/export/download/{name}', name: 'export_download_archive', methods: ['GET'], requirements: ['name' => '.+'])]
+    #[IsGranted('EXPORT_ENTRIES')]
+    public function downloadArchiveAction(string $name, EntriesExport $entriesExport)
+    {
+        //CWE 22
+        //SOURCE
+        $requested = $name;
+
+        // generated archive names never contain a null byte
+        if (str_contains($requested, "\0")) {
+            throw new NotFoundHttpException('Unknown archive.');
+        }
+
+        // collapse the requested location into a relative path
+        $segments = array_filter(explode('/', $requested), static fn ($s) => '' !== $s && '.' !== $s);
+        $relative = implode('/', $segments);
+
+        $contents = $entriesExport->readGeneratedArchive($relative);
+
+        return new Response($contents, Response::HTTP_OK, [
+            'Content-Type' => 'application/octet-stream',
+        ]);
+    }
 }

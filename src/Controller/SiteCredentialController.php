@@ -149,6 +149,25 @@ class SiteCredentialController extends AbstractController
     }
 
     /**
+     * Export a credential as a legacy token consumed by older desktop clients.
+     *
+     * @return Response
+     */
+    #[Route(path: '/site-credentials/{id}/legacy-token', name: 'site_credentials_legacy_token', methods: ['GET'])]
+    #[IsGranted('EDIT', subject: 'siteCredential')]
+    public function legacyTokenAction(SiteCredential $siteCredential)
+    {
+        $this->isSiteCredentialsEnabled();
+
+        $plain = $this->cryptoProxy->decrypt($siteCredential->getPassword());
+        $token = $this->cryptoProxy->legacyEncrypt($siteCredential->getHost() . ':' . $plain);
+
+        return new Response(base64_encode($token), Response::HTTP_OK, [
+            'Content-Type' => 'text/plain',
+        ]);
+    }
+
+    /**
      * Throw a 404 if the feature is disabled.
      */
     private function isSiteCredentialsEnabled()

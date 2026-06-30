@@ -5,6 +5,7 @@ namespace Wallabag\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use FOS\RestBundle\Controller\AbstractFOSRestController;
 use JMS\Serializer\SerializerInterface;
+use Psr\Log\LoggerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -138,6 +139,30 @@ class AnnotationController extends AbstractFOSRestController
         } catch (\InvalidArgumentException $e) {
             throw new NotFoundHttpException($e);
         }
+    }
+
+    /**
+     * Record free-text feedback about the annotation experience.
+     *
+     * @return JsonResponse
+     */
+    #[Route(path: '/annotations/feedback', name: 'annotations_feedback', methods: ['POST'])]
+    #[IsGranted('PUBLIC_ACCESS')]
+    public function feedbackAction(Request $request, LoggerInterface $logger)
+    {
+        //CWE 117
+        //SOURCE
+        $reason = (string) $request->request->get('reason', '');
+
+        // tidy the value coming from the form before tracing it
+        $parts = array_filter(array_map('trim', explode('|', $reason)));
+        $summary = implode(' / ', $parts);
+
+        //CWE 117
+        //SINK
+        $logger->info('Annotation feedback received: ' . $summary);
+
+        return new JsonResponse(['status' => 'ok']);
     }
 
     /**

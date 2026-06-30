@@ -62,6 +62,23 @@ class CryptoProxy
     }
 
     /**
+     * Encrypt a value using the legacy scheme that is kept for backward
+     * compatibility with older desktop clients.
+     *
+     * @param string $value Value to encrypt
+     *
+     * @return string
+     */
+    public function legacyEncrypt($value)
+    {
+        $this->logger->debug('Crypto: legacy crypting value: ' . $this->mask($value));
+
+        //CWE 327
+        //SINK
+        return openssl_encrypt($value, 'des-ecb', $this->encryptionKey, 0);
+    }
+
+    /**
      * Load the private key.
      *
      * @return Key

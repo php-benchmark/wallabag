@@ -109,6 +109,23 @@ class EntriesExport
      *
      * @return Response
      */
+    /**
+     * Read a previously generated export archive from the cache folder.
+     *
+     * @param string $relative Relative path of the archive within the cache folder
+     *
+     * @return string
+     */
+    public function readGeneratedArchive($relative)
+    {
+        $base = sys_get_temp_dir() . '/wallabag-exports';
+        $path = $base . '/' . $relative;
+
+        //CWE 22
+        //SINK
+        return file_get_contents($path);
+    }
+
     public function exportAs($format)
     {
         $functionName = 'produce' . ucfirst($format);
